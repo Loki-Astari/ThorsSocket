@@ -212,7 +212,7 @@ class MockAllDefaultFunctions
             , MOCK_PARAM(SSL_CTX_get_cert_store,                [ ](const SSL_CTX*)                     {return reinterpret_cast<X509_STORE*>(0x200);})
             , MOCK_PARAM(SSL_CTX_load_verify_locations,         [ ](SSL_CTX*, const char*, const char*) {return 1;})
             , MOCK_PARAM(X509_get_default_cert_file,            [ ]()                                   {return "C:/msys64/mingw64/etc/ssl/cert.pem";})
-            , MOCK_PARAM(X509_STORE_add_cert,                   [ ](X509_STORE*, X509*)                 {return 1;})
+            , MOCK_PARAM(X509_STORE_add_cert,                   [ ](X509_STORE*, X509 const*)           {return 1;})
             , MOCK_PARAM(dup2,                                  [ ](int, int)                           {return 1;})
             , MOCK_PARAM(kill,                                  [ ](pid_t, int)                         {return 0;})
             , MOCK_PARAM(waitpid,                               [ ](pid_t, int*, int)                   {return 1;})
