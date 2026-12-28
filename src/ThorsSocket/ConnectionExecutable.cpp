@@ -14,6 +14,7 @@
 
 using namespace ThorsAnvil::ThorsSocket::ConnectionType;
 
+THORS_SOCKET_HEADER_ONLY_INCLUDE
 Executable::Executable(ExecutableFile executable, Blocking blocking)
     : FileDescriptor{}
     , procId{0}
@@ -116,6 +117,7 @@ Executable::Executable(ExecutableFile executable, Blocking blocking)
 #endif
 }
 
+THORS_SOCKET_HEADER_ONLY_INCLUDE
 Executable::~Executable()
 {
     if (procId != 0) {
@@ -123,12 +125,13 @@ Executable::~Executable()
     }
 }
 
+THORS_SOCKET_HEADER_ONLY_INCLUDE
 void Executable::close()
 {
     MOCK_FUNC(kill)(procId, SIGKILL); //send SIGKILL signal to the child process
 
     int status = 25;
-    int x = MOCK_FUNC(waitpid)(procId, &status, 0);
+    MOCK_FUNC(waitpid)(procId, &status, 0);
     procId = 0;
 
     MOCK_FUNC(close)(childOut);
@@ -137,6 +140,7 @@ void Executable::close()
     childIn = -1;
 }
 
+THORS_SOCKET_HEADER_ONLY_INCLUDE
 void Executable::release()
 {
     ThorsLogAndThrowError(std::runtime_error, "ThorsAnvil::ThorsSocket::ConnectionType::Executable", "release", "Can't release an executable");
