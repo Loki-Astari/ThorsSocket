@@ -1,10 +1,7 @@
 #include "ConnectionExecutable.h"
 #include "ConnectionUtil.h"
 
-#include <sys/_types/_pid_t.h>
 #include <unistd.h>
-#include <sys/wait.h>
-#include <signal.h>
 // #include <sys/prctl.h>
 #include <stdlib.h>
 // #include <string.h>
@@ -15,7 +12,7 @@
 using namespace ThorsAnvil::ThorsSocket::ConnectionType;
 
 THORS_SOCKET_HEADER_ONLY_INCLUDE
-Executable::Executable(ExecutableFile executable, Blocking blocking)
+Executable::Executable([[maybe_unused]] ExecutableFile executable, [[maybe_unused]] Blocking blocking)
     : FileDescriptor{}
     , procId{0}
     , childIn{0}
@@ -36,7 +33,7 @@ Executable::Executable(ExecutableFile executable, Blocking blocking)
         ThorsLogAndThrowDebug(std::runtime_error,"ThorsAnvil::ThorsSocket::ConnectionType::Executable", "Executable", "pipe() for output stream failed: errno = ", errno, " msg >", getErrMsgUnix(errno), "<");
     }
 
-    procId = MOCK_FUNC(fork)();
+    procId = MOCK_FUNC(thorFork)();
     if (procId == -1) {
         MOCK_FUNC(close)(childToParent[1]);
         MOCK_FUNC(close)(childToParent[0]);
@@ -128,10 +125,10 @@ Executable::~Executable()
 THORS_SOCKET_HEADER_ONLY_INCLUDE
 void Executable::close()
 {
-    MOCK_FUNC(kill)(procId, SIGKILL); //send SIGKILL signal to the child process
+    MOCK_FUNC(thorKill)(procId); //send SIGKILL signal to the child process
 
     int status = 25;
-    MOCK_FUNC(waitpid)(procId, &status, 0);
+    MOCK_FUNC(thorWaitPid)(procId, &status);
     procId = 0;
 
     MOCK_FUNC(close)(childOut);

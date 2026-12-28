@@ -130,10 +130,10 @@ class MockAllDefaultFunctions
     MOCK_MEMBER(X509_get_default_cert_file);
     MOCK_MEMBER(X509_STORE_add_cert);
     MOCK_MEMBER(dup2);
-    MOCK_MEMBER(kill);
-    MOCK_MEMBER(waitpid);
+    MOCK_MEMBER(thorKill);
+    MOCK_MEMBER(thorWaitPid);
     MOCK_MEMBER(execv);
-    MOCK_MEMBER(fork);
+    MOCK_MEMBER(thorFork);
 // PART-3-End
 
     public:
@@ -214,10 +214,10 @@ class MockAllDefaultFunctions
             , MOCK_PARAM(X509_get_default_cert_file,            [ ]()                                   {return "C:/msys64/mingw64/etc/ssl/cert.pem";})
             , MOCK_PARAM(X509_STORE_add_cert,                   [ ](X509_STORE*, X509 const*)           {return 1;})
             , MOCK_PARAM(dup2,                                  [ ](int, int)                           {return 1;})
-            , MOCK_PARAM(kill,                                  [ ](pid_t, int)                         {return 0;})
-            , MOCK_PARAM(waitpid,                               [ ](pid_t, int*, int)                   {return 1;})
+            , MOCK_PARAM(thorKill,                              [ ](int)                                {return 0;})
+            , MOCK_PARAM(thorWaitPid,                           [ ](int, int*)                          {return 1;})
             , MOCK_PARAM(execv,                                 [ ](const char*, char *const[])         {return 1;})
-            , MOCK_PARAM(fork,                                  [ ]()                                   {return 32;})
+            , MOCK_PARAM(thorFork,                              [ ]()                                   {return 32;})
 // PART-4-End
         {}
 };

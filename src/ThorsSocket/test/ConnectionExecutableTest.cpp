@@ -15,11 +15,11 @@ TA_Object   Executable_Executable_NormalConstruction(
                 build()
                 .expectInitTA(thorCreatePipe)// .toReturn(0)
                 .expectInitTA(thorCreatePipe)// .toReturn(0)
-                .expectInitTA(fork)//.toReturn(32)
+                .expectInitTA(thorFork)//.toReturn(32)
                 .expectDestTA(close)//.checkInput(13)
                 .expectDestTA(close)//.checkInput(12)
-                .expectDestTA(kill)//.checkInput(32, SIGKILL)
-                .expectDestTA(waitpid)//.checkInput(32, nullptr, 0)
+                .expectDestTA(thorKill)//.checkInput(32)
+                .expectDestTA(thorWaitPid)//.checkInput(32, nullptr)
             );
 }
 

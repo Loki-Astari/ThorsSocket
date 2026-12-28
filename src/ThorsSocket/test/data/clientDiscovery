@@ -1,0 +1,9 @@
+#!/bin/bash
+
+loop=${1:-1}
+pause=${2:-1}
+
+for ((i=1; i <= loop; i++)); do
+    echo '{"jsonrpc":"2.0","id":1,"result":{"_meta":{"progressToken":101,"io.modelcontextprotocol/protocolVersion":"2026-07-28","io.modelcontextprotocol/clientInfo":{"icons":[{"src":"A","mimeType":"a/a1","sizes":["1","2","3"],"theme":"dark"},{"src":"B","mimeType":"b/b2","sizes":["4","5","6"],"theme":"light"},{"src":"C","mimeType":"c/c3","sizes":["7","8","9"],"theme":"light"}],"name":"Test Server","title":"Serve Test Data","version":"1.2.3.4","description":"A server that we can test","websiteUrl":"A web"},"io.modelcontextprotocol/clientCapabilities":{},"io.modelcontextprotocol/logLevel":"critical"}}}'
+    sleep ${pause}
+done
