@@ -6,6 +6,29 @@ This component is part of [ThorsAnvil](https://github.com/Loki-Astari/ThorsAnvil
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/).
 
+## [12.0.0]
+
+### Breaking Changes
+- `SSocketInfo` and `SSocketService` are now copyable and movable. The `ctx` member is now accessed via a method: `ctx()`
+- `SocketStream` constructor from a `Socket` is now `explicit`
+
+### Added
+- Child executable as a stream source (`ExecutableFile`): read/write a child process via its stdout/stdin, with the same yield behavior as other streams
+- `SocketStream` can be constructed directly from a `SocketInit`
+
+### Fixed
+- Handle a socket being closed by another thread while waiting to read/write
+- Writing to a closed socket or pipe no longer kills the process (`SIGPIPE` is now ignored)
+- Host and service names are correctly null terminated when calling `getaddrinfo()`
+
+### Changed
+- Logging macros updated to the RFC-5424 naming convention
+
+## [11.1.0] - 2026-07-06
+
+### Changed
+- Improved low level logging of stream reads and writes
+
 ## [11.0.0] - 2026-06-24
 
 ### Fixed
