@@ -12,8 +12,11 @@ ConnectionSocketPipe::ConnectionSocketPipe()
 THORS_SOCKET_HEADER_ONLY_INCLUDE
 bool ConnectionSocketPipe::initializePipeSignal()
 {
+#ifndef __WINNT__
+    // Windows has no SIGPIPE: writing to a broken pipe/socket simply returns an error.
     if (::signal(SIGPIPE, SIG_IGN) == SIG_ERR) {
-        ThorsLogAndThrowError(std::runtime_error, "ThorsAnvil::ThorsSocket::ConnectionType::ConnectionSocketPipe", "initializePipeSignal", "Failed to disale SIGPIPE handling. Writing to a bad pipe will kill the processes");
+        ThorsLogAndThrowError(std::runtime_error, "ThorsAnvil::ThorsSocket::ConnectionType::ConnectionSocketPipe", "initializePipeSignal", "Failed to disable SIGPIPE handling. Writing to a bad pipe will kill the process");
     }
+#endif
     return true;
 }

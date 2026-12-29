@@ -2,7 +2,6 @@
 #define THORSANVIl_THORS_SOCKET_MOCK_HEADER_INCLUDE
 
 #include <functional>
-#include <fstream>
 
 // Please add includes for all mocked libraries here.
 // PART-1-Start
