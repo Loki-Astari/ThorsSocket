@@ -1,4 +1,5 @@
 #include "ConnectionSocketPipe.h"
+#include "ConnectionUtil.h"
 
 using namespace ThorsAnvil::ThorsSocket::ConnectionType;
 
