@@ -4,6 +4,7 @@
 #include "ConnectionSocket.h"
 #include "ConnectionSSocket.h"
 #include "ConnectionExecutable.h"
+#include "ConnectionStdIO.h"
 #include "ThorsLogging/ThorsLogging.h"
 
 using namespace ThorsAnvil::ThorsSocket;
@@ -21,6 +22,9 @@ struct SocketConnectionBuilder
     std::unique_ptr<ConnectionClient> operator()(SocketService const& socketInfo)   {return std::make_unique<ConnectionType::SocketClient>(socketInfo, blocking);}
     std::unique_ptr<ConnectionClient> operator()(SSocketService const& ssocketInfo) {return std::make_unique<ConnectionType::SSocketClient>(ssocketInfo, blocking);}
     std::unique_ptr<ConnectionClient> operator()(ExecutableFile const& executable)  {return std::make_unique<ConnectionType::Executable>(executable, blocking);}
+    std::unique_ptr<ConnectionClient> operator()(StdIOInfo const& stdIO)            {return std::make_unique<ConnectionType::StdIO>(stdIO, blocking);}
+    std::unique_ptr<ConnectionClient> operator()(MessageInfo const& message)        {return (*this)(MessageInfo{message});}
+    std::unique_ptr<ConnectionClient> operator()(MessageInfo&& message)             {return std::make_unique<ConnectionType::Message>(std::move(message), blocking);}
 };
 
 THORS_SOCKET_HEADER_ONLY_INCLUDE
@@ -40,6 +44,13 @@ Socket::Socket(std::unique_ptr<ConnectionClient>&& connection)
 THORS_SOCKET_HEADER_ONLY_INCLUDE
 Socket::Socket(SocketInit const& initInfo, Blocking blocking)
     : connection(std::visit(SocketConnectionBuilder{blocking}, initInfo))
+    , readYield([](){return false;})
+    , writeYield([](){return false;})
+{}
+
+THORS_SOCKET_HEADER_ONLY_INCLUDE
+Socket::Socket(SocketInit&& initInfo, Blocking blocking)
+    : connection(std::visit(SocketConnectionBuilder{blocking}, std::move(initInfo)))
     , readYield([](){return false;})
     , writeYield([](){return false;})
 {}

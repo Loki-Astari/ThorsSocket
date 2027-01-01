@@ -5,6 +5,7 @@
 #include "SocketUtil.h"
 
 #include <memory>
+#include <utility>
 #include <functional>
 #include <cstddef>
 #include <variant>
@@ -16,7 +17,7 @@ class ConnectionClient;
 enum class TestMarker {True};
 
 using YieldFunc     = std::function<bool()>;
-using SocketInit    = std::variant<FileInfo, PipeInfo, SocketInfo, SocketService, SSocketInfo, SSocketService, ExecutableFile>;
+using SocketInit    = std::variant<FileInfo, PipeInfo, SocketInfo, SocketService, SSocketInfo, SSocketService, ExecutableFile, StdIOInfo, MessageInfo>;
 
 class Server;
 class Socket
@@ -30,6 +31,7 @@ class Socket
     public:
         Socket();
         Socket(SocketInit const& initInfo, Blocking blocking = Blocking::Yes);
+        Socket(SocketInit&& initInfo, Blocking blocking = Blocking::Yes);
         Socket(FileInfo const& fileInfo, Blocking blocking = Blocking::Yes)         : Socket{SocketInit{fileInfo}, blocking}{}
         Socket(PipeInfo const& pipeInfo, Blocking blocking = Blocking::Yes)         : Socket{SocketInit{pipeInfo}, blocking}{}
         Socket(SocketInfo const& socketInfo, Blocking blocking = Blocking::Yes)     : Socket{SocketInit{socketInfo}, blocking}{}
@@ -37,6 +39,8 @@ class Socket
         Socket(SocketService const& socketInfo, Blocking blocking = Blocking::Yes)  : Socket{SocketInit{socketInfo}, blocking}{}
         Socket(SSocketService const& ssocketInfo, Blocking blocking = Blocking::Yes): Socket{SocketInit{ssocketInfo}, blocking}{}
         Socket(ExecutableFile const& executable, Blocking blocking = Blocking::Yes) : Socket{SocketInit{executable}, blocking}{}
+        Socket(StdIOInfo const& stdIO, Blocking blocking = Blocking::Yes)           : Socket{SocketInit{stdIO}, blocking}{}
+        Socket(MessageInfo&& message, Blocking blocking = Blocking::Yes)            : Socket{SocketInit{std::move(message)}, blocking}{}
         ~Socket();
 
         // Good for testing only.

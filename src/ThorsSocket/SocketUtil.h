@@ -3,9 +3,13 @@
 
 #include "ThorsSocketConfig.h"
 #include "SecureSocketUtil.h"
+#include "SharedOutput.h"
 
 #include <cstddef>
+#include <memory>
+#include <string>
 #include <string_view>
+#include <utility>
 
 #ifdef  __WINNT__
 #include <winsock2.h>
@@ -48,6 +52,30 @@ struct ExecutableFile
 
 struct PipeInfo
 {};
+
+// Use std::cin/std::cout as a connection.
+// The file descriptors are not closed when the connection is closed.
+struct StdIOInfo
+{
+    int                             in      = 0;
+    std::shared_ptr<SharedOutput>   output  = std::make_shared<SharedOutput>(1);
+};
+
+// Reads from 'message' and writes to an output that is shared with other connections.
+// The id must be unique among the connections that are sharing the output.
+// Everything written must be '\n' terminated. See: SharedOutput
+// The message can be large, so it must be moved into this object (and is then moved into the connection).
+struct MessageInfo
+{
+    MessageInfo(std::string&& message, std::shared_ptr<SharedOutput> output, int id)
+        : message{std::move(message)}
+        , output{std::move(output)}
+        , id{id}
+    {}
+    std::string                     message;
+    std::shared_ptr<SharedOutput>   output;
+    int                             id;
+};
 
 struct SocketInfo
 {

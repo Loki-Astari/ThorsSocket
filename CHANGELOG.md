@@ -13,6 +13,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/).
 - `SocketStream` constructor from a `Socket` is now `explicit`
 
 ### Added
+- `StdIOInfo`: use `std::cin`/`std::cout` as a connection
+- `MessageInfo`: a connection that reads from a string and writes to a shared output
+- `SharedOutput`: lets several connections write complete lines to one file descriptor
 - Child executable as a stream source (`ExecutableFile`): read/write a child process via its stdout/stdin, with the same yield behavior as other streams
 - `SocketStream` can be constructed directly from a `SocketInit`
 

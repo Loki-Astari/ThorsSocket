@@ -27,6 +27,8 @@
 
 int thorCreatePipe(int fd[2]);
 int thorSetFDNonBlocking(int fd);
+int thorIsFDNonBlocking(int fd);
+int thorChangeFDNonBlocking(int fd, bool nonBlocking);
 int thorSetSocketNonBlocking(SOCKET fd);
 int thorCloseSocket(SOCKET fd);
 int thorShutdownSocket(SOCKET fd);
@@ -63,6 +65,8 @@ char const* getErrMsgWin(int error);
 
 int thorCreatePipe(int fd[2]);
 int thorSetFDNonBlocking(int fd);
+int thorIsFDNonBlocking(int fd);                            // 1 => yes, 0 => no, -1 => error
+int thorChangeFDNonBlocking(int fd, bool nonBlocking);      // Other flags on fd are not changed.
 int thorSetSocketNonBlocking(int fd);
 int thorCloseSocket(int fd);
 int thorShutdownSocket(int fd);

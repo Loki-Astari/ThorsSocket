@@ -22,6 +22,20 @@ int thorSetFDNonBlocking(int /*fd*/)
 }
 
 THORS_SOCKET_HEADER_ONLY_INCLUDE
+int thorIsFDNonBlocking(int /*fd*/)
+{
+    return 0;
+}
+
+THORS_SOCKET_HEADER_ONLY_INCLUDE
+int thorChangeFDNonBlocking(int /*fd*/, bool nonBlocking)
+{
+    // Non Blocking pipe and files are not supported on Windows
+    errno = ENOSYS;
+    return nonBlocking ? -1 : 0;
+}
+
+THORS_SOCKET_HEADER_ONLY_INCLUDE
 int thorSetSocketNonBlocking(SOCKET fd)
 {
     // https://learn.microsoft.com/en-us/windows/win32/api/winsock/nf-winsock-ioctlsocket
@@ -117,6 +131,23 @@ THORS_SOCKET_HEADER_ONLY_INCLUDE
 int thorSetFDNonBlocking(int fd)
 {
     return ::fcntl(fd, F_SETFL, O_NONBLOCK);
+}
+
+THORS_SOCKET_HEADER_ONLY_INCLUDE
+int thorIsFDNonBlocking(int fd)
+{
+    int flags = ::fcntl(fd, F_GETFL);
+    return flags == -1 ? -1 : (flags & O_NONBLOCK) != 0;
+}
+
+THORS_SOCKET_HEADER_ONLY_INCLUDE
+int thorChangeFDNonBlocking(int fd, bool nonBlocking)
+{
+    int flags = ::fcntl(fd, F_GETFL);
+    if (flags == -1) {
+        return -1;
+    }
+    return ::fcntl(fd, F_SETFL, nonBlocking ? (flags | O_NONBLOCK) : (flags & ~O_NONBLOCK));
 }
 
 THORS_SOCKET_HEADER_ONLY_INCLUDE
