@@ -11,6 +11,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/).
 ### Breaking Changes
 - `SSocketInfo` and `SSocketService` are now copyable and movable. The `ctx` member is now accessed via a method: `ctx()`
 - `SocketStream` constructor from a `Socket` is now `explicit`
+- `Server::accept()` returns a `Socket` that is not connected (rather than throwing) when there are no file descriptors or memory available. Check `isConnected()` and try again later
 
 ### Added
 - `StdIOInfo`: use `std::cin`/`std::cout` as a connection
@@ -21,6 +22,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/).
 
 ### Fixed
 - Handle a socket being closed by another thread while waiting to read/write
+- `Server::accept()` ignores clients that disconnect before they are accepted
 - Writing to a closed socket or pipe no longer kills the process (`SIGPIPE` is now ignored)
 - Host and service names are correctly null terminated when calling `getaddrinfo()`
 

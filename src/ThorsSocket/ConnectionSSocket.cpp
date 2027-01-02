@@ -593,7 +593,9 @@ SSocketServer::SSocketServer(SServerInfo&& ssocketInfo, Blocking blocking)
 THORS_SOCKET_HEADER_ONLY_INCLUDE
 std::unique_ptr<ThorsAnvil::ThorsSocket::ConnectionClient> SSocketServer::accept(YieldFunc& yield, Blocking blocking, DeferAccept deferAccept)
 {
-    int     acceptedFd = SocketServer::acceptSocket(yield);
-
-    return std::make_unique<SSocketClient>(*this, OpenSSocketInfo{static_cast<SOCKET_TYPE>(acceptedFd), ctx, deferAccept}, blocking);
+    SOCKET_TYPE acceptedFd = static_cast<SOCKET_TYPE>(SocketServer::acceptSocket(yield));
+    if (acceptedFd == thorInvalidFD()) {
+        return nullptr;
+    }
+    return std::make_unique<SSocketClient>(*this, OpenSSocketInfo{acceptedFd, ctx, deferAccept}, blocking);
 }

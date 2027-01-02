@@ -3,6 +3,9 @@
 #include "Socket.h"
 #include <thread>
 #include "CertInfo.h"
+#ifndef __WINNT__
+#include <sys/resource.h>
+#endif
 
 using ThorsAnvil::ThorsSocket::Server;
 using ThorsAnvil::ThorsSocket::SSLctx;
@@ -267,3 +270,55 @@ TEST(ServerTest, SecureserverAcceptConnectionNoPassword)
     backgound.join();
 }
 
+#ifndef __WINNT__
+// While this object is alive the process can not open any more file descriptors.
+// Those that are already open can still be used.
+class NoFileDescriptors
+{
+    rlimit  original;
+    public:
+        NoFileDescriptors()
+        {
+            ::getrlimit(RLIMIT_NOFILE, &original);
+            rlimit  none = original;
+            none.rlim_cur = 3;
+            ::setrlimit(RLIMIT_NOFILE, &none);
+        }
+        ~NoFileDescriptors()
+        {
+            ::setrlimit(RLIMIT_NOFILE, &original);
+        }
+        NoFileDescriptors(NoFileDescriptors const&)             = delete;
+        NoFileDescriptors& operator=(NoFileDescriptors const&)  = delete;
+};
+
+void checkAcceptRecovers(Server& server, int port)
+{
+    // The connection is made by the OS. It does not need the server to call accept().
+    Socket      socket{SocketInfo{"127.0.0.1", port}};
+    {
+        NoFileDescriptors   noFileDescriptors;
+        Socket  client = server.accept(Blocking::Yes, DeferAccept::Yes);
+        EXPECT_FALSE(client.isConnected());
+    }
+    // Depending on the OS the first client may have been dropped.
+    Socket      another{SocketInfo{"127.0.0.1", port}};
+    Socket      client = server.accept(Blocking::Yes, DeferAccept::Yes);
+    EXPECT_TRUE(client.isConnected());
+}
+
+TEST(ServerTest, AcceptWithNoFileDescriptors)
+{
+    int         port = 8012;
+    Server      server{ServerInfo{port}, Blocking::Yes};
+    checkAcceptRecovers(server, port);
+}
+
+TEST(ServerTest, SecureAcceptWithNoFileDescriptors)
+{
+    int         port = 8013;
+    SSLctx      ctx{SSLMethodType::Server};
+    Server      server{SServerInfo{port, std::move(ctx)}, Blocking::Yes};
+    checkAcceptRecovers(server, port);
+}
+#endif

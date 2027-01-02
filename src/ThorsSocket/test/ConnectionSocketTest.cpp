@@ -5,6 +5,8 @@
 
 using ThorsAnvil::ThorsSocket::Mode;
 using ThorsAnvil::ThorsSocket::Blocking;
+using ThorsAnvil::ThorsSocket::DeferAccept;
+using ThorsAnvil::ThorsSocket::YieldFunc;
 using ThorsAnvil::ThorsSocket::ConnectionType::SocketClient;
 using ThorsAnvil::ThorsSocket::ConnectionType::SocketServer;
 using ThorsAnvil::BuildTools::Mock::TA_TestThrow;
@@ -266,3 +268,59 @@ GTEST_SKIP();
 }
     
 
+#ifndef __WINNT__
+TEST(ConnectionSocketTest, AcceptIgnoresClientThatHasGone)
+{
+    for (int error: {ECONNABORTED, EINTR})
+    {
+        MockAllDefaultFunctions     defaultMockedFunctions;
+        SocketServer                server({8080}, Blocking::Yes);
+        int                         yieldCount = 0;
+        YieldFunc                   yield = [&yieldCount](){++yieldCount;return true;};
+
+        TA_TestNoThrow([&](){
+            errno = error;
+            auto client = server.accept(yield, Blocking::Yes, DeferAccept::No);
+            ASSERT_NE(nullptr, client.get());
+            EXPECT_EQ(22, client->socketId(Mode::Read));
+            EXPECT_EQ(0, yieldCount);
+        })
+        .expectCallTA(accept).toReturn(-1)
+        .expectCallTA(accept).toReturn(22)
+        .expectCallTA(thorCloseSocket)
+        .run();
+    }
+}
+
+TEST(ConnectionSocketTest, AcceptNoResources)
+{
+    for (int error: {EMFILE, ENFILE, ENOBUFS, ENOMEM})
+    {
+        MockAllDefaultFunctions     defaultMockedFunctions;
+        SocketServer                server({8080}, Blocking::Yes);
+        YieldFunc                   yield = [](){return true;};
+
+        TA_TestNoThrow([&](){
+            errno = error;
+            auto client = server.accept(yield, Blocking::Yes, DeferAccept::No);
+            EXPECT_EQ(nullptr, client.get());
+        })
+        .expectCallTA(accept).toReturn(-1)
+        .run();
+    }
+}
+
+TEST(ConnectionSocketTest, AcceptOtherErrorsThrow)
+{
+    MockAllDefaultFunctions     defaultMockedFunctions;
+    SocketServer                server({8080}, Blocking::Yes);
+    YieldFunc                   yield = [](){return true;};
+
+    TA_TestThrow([&](){
+        errno = EBADF;
+        server.accept(yield, Blocking::Yes, DeferAccept::No);
+    })
+    .expectCallTA(accept).toReturn(-1)
+    .run();
+}
+#endif

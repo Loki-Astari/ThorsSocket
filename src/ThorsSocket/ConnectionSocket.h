@@ -84,9 +84,11 @@ class SocketServer: public ConnectionServer
 
         virtual std::unique_ptr<ConnectionClient> accept(YieldFunc& yield, Blocking blocking, DeferAccept deferAccept)          override;
     protected:
-        int  acceptSocket(YieldFunc& yield);
+        int  acceptSocket(YieldFunc& yield);      // Returns thorInvalidFD() if there are no resources to accept a connection.
         void waitForFileDescriptor(int fd);
         bool wouldBlock(int errorCode);
+        bool connectionLost(int errorCode);
+        bool noResources(int errorCode);
 };
 
 }

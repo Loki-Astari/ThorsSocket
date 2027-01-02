@@ -512,6 +512,31 @@ bool SocketServer::wouldBlock(int errorCode)
 #endif
 }
 
+// The client went away before we accepted it (or we were interrupted).
+// The next call to accept() will get the next client.
+THORS_SOCKET_HEADER_ONLY_INCLUDE
+bool SocketServer::connectionLost(int errorCode)
+{
+#ifdef __WINNT__
+    return errorCode == WSAEINTR || errorCode == WSAECONNRESET;
+#else
+    return errorCode == EINTR || errorCode == ECONNABORTED;
+#endif
+}
+
+// Out of file descriptors or memory.
+// Calling accept() again will fail until something is released.
+// Note: Depending on the OS the client is either left waiting to be accepted (Linux) or is dropped (Mac).
+THORS_SOCKET_HEADER_ONLY_INCLUDE
+bool SocketServer::noResources(int errorCode)
+{
+#ifdef __WINNT__
+    return errorCode == WSAEMFILE || errorCode == WSAENOBUFS;
+#else
+    return errorCode == EMFILE || errorCode == ENFILE || errorCode == ENOBUFS || errorCode == ENOMEM;
+#endif
+}
+
 THORS_SOCKET_HEADER_ONLY_INCLUDE
 int SocketServer::acceptSocket(YieldFunc& yield)
 {
@@ -536,6 +561,14 @@ int SocketServer::acceptSocket(YieldFunc& yield)
             }
             continue;
         }
+        if (connectionLost(saveErrno)) {
+            ThorsLogInfo("ThorsAnvil::ThorsSocket::ConnectionType::SocketServer", "acceptSocket", "accept() failed trying again. Errno: ", saveErrno);
+            continue;
+        }
+        if (noResources(saveErrno)) {
+            ThorsLogInfo("ThorsAnvil::ThorsSocket::ConnectionType::SocketServer", "acceptSocket", "accept() failed (we have run out of resources) Errno: ", saveErrno);
+            return thorInvalidFD();
+        }
 
         ThorsLogAndThrowDebug(
                 std::runtime_error,
@@ -552,5 +585,9 @@ int SocketServer::acceptSocket(YieldFunc& yield)
 THORS_SOCKET_HEADER_ONLY_INCLUDE
 std::unique_ptr<ThorsAnvil::ThorsSocket::ConnectionClient> SocketServer::accept(YieldFunc& yield, Blocking blocking, DeferAccept)
 {
-    return std::make_unique<SocketClient>(*this, OpenSocketInfo{static_cast<SOCKET_TYPE>(acceptSocket(yield))}, blocking);
+    SOCKET_TYPE acceptedFd = static_cast<SOCKET_TYPE>(acceptSocket(yield));
+    if (acceptedFd == thorInvalidFD()) {
+        return nullptr;
+    }
+    return std::make_unique<SocketClient>(*this, OpenSocketInfo{acceptedFd}, blocking);
 }
